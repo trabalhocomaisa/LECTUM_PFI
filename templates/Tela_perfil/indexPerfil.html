@@ -1,0 +1,728 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Lectum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d1b3d 0%, #1a0f25 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(45, 27, 61, 0.95);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #b89fd9;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #a366ff 0%, #8b4fb8 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(163, 102, 255, 0.3);
+        }
+
+        .perfil-title {
+            position: absolute;
+            left: 47%;
+            color: #f0e5ff;
+            font-size: 36px;
+            letter-spacing: 6px;
+            font-weight: 300;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: #f0e5ff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            display: flex;
+            gap: 35px;
+            padding: 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .profile-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f5f0fa 100%);
+            border-radius: 25px;
+            padding: 45px 35px;
+            width: 320px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: linear-gradient(135deg, #b89fd9 0%, #a688c9 100%);
+            opacity: 0.15;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .card-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .share-icon {
+            font-size: 22px;
+            color: #8b4fb8;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 8px;
+            background: rgba(139, 79, 184, 0.1);
+            border-radius: 10px;
+        }
+
+        .share-icon:hover {
+            color: #a366ff;
+            transform: rotate(15deg) scale(1.1);
+            background: rgba(139, 79, 184, 0.2);
+        }
+
+        .edit-icon {
+            font-size: 22px;
+            color: #8b4fb8;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 8px;
+            background: rgba(139, 79, 184, 0.1);
+            border-radius: 10px;
+        }
+
+        .edit-icon:hover {
+            color: #a366ff;
+            transform: scale(1.1);
+            background: rgba(139, 79, 184, 0.2);
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-avatar {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(135deg, #4a4a4a 0%, #2d2d2d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 55px;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 5px solid white;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(139, 79, 184, 0.4);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            color: white;
+            font-size: 35px;
+            cursor: pointer;
+        }
+
+        .profile-avatar-container:hover .avatar-upload-overlay {
+            opacity: 1;
+        }
+
+        .profile-name {
+            font-size: 26px;
+            color: #2d2d2d;
+            margin-bottom: 5px;
+            font-weight: 600;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .profile-name input {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+            color: #2d2d2d;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            outline: none;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .profile-name input:focus {
+            border-bottom-color: #8b4fb8;
+        }
+
+        .books-decoration {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            z-index: 1;
+        }
+
+        .book-spine {
+            width: 10px;
+            height: 50px;
+            background: linear-gradient(180deg, #a366ff 0%, #8b4fb8 100%);
+            border-radius: 3px;
+            box-shadow: 0 3px 10px rgba(139, 79, 184, 0.3);
+            animation: bookFloat 3s ease-in-out infinite;
+        }
+
+        .book-spine:nth-child(2) {
+            animation-delay: 0.5s;
+            height: 45px;
+        }
+
+        .book-spine:nth-child(3) {
+            animation-delay: 1s;
+            height: 55px;
+        }
+
+        @keyframes bookFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .about-section {
+            width: 100%;
+            background: linear-gradient(135deg, #e8d5ff 0%, #f0e5ff 100%);
+            border-radius: 18px;
+            padding: 25px;
+            min-height: 180px;
+            box-shadow: inset 0 2px 10px rgba(139, 79, 184, 0.1);
+            z-index: 1;
+        }
+
+        .about-title {
+            color: #8b4fb8;
+            font-size: 18px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .about-text {
+            color: #4a4a4a;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .about-section textarea {
+            width: 100%;
+            min-height: 120px;
+            border: none;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #4a4a4a;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .about-section textarea:focus {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 2px #8b4fb8;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #a366ff 0%, #8b4fb8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(139, 79, 184, 0.3);
+            z-index: 1;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 79, 184, 0.4);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        .content-area {
+            flex: 1;
+            background: linear-gradient(145deg, #ffffff 0%, #f5f0fa 100%);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-area::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(184, 159, 217, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 32px;
+            color: #2d2d2d;
+            margin-bottom: 35px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #b89fd9 0%, transparent 100%);
+        }
+
+        .books-grid {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .book-cover {
+            width: 150px;
+            height: 220px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .book-cover:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .book-library {
+            background: linear-gradient(135deg, #2d5f3f 0%, #1a3d28 100%);
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(255, 255, 255, 0.08) 15px, rgba(255, 255, 255, 0.08) 17px),
+            repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(0, 0, 0, 0.15) 8px, rgba(0, 0, 0, 0.15) 10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-library::before {
+            content: '📚';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .book-views {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .add-book {
+            width: 150px;
+            height: 220px;
+            background: linear-gradient(135deg, #e8d5ff 0%, #d4c4e8 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 50px;
+            color: #8b4fb8;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px dashed #a688c9;
+            box-shadow: 0 8px 25px rgba(139, 79, 184, 0.15);
+        }
+
+        .add-book:hover {
+            background: linear-gradient(135deg, #d4c4e8 0%, #b89fd9 100%);
+            transform: scale(1.05);
+            border-color: #8b4fb8;
+            box-shadow: 0 12px 30px rgba(139, 79, 184, 0.25);
+        }
+
+        .add-book-text {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .editing .profile-name,
+        .editing .about-text {
+            display: none;
+        }
+
+        .editing .profile-name input,
+        .editing .about-section textarea {
+            display: block;
+        }
+
+        .profile-name input,
+        .about-section textarea {
+            display: none;
+        }
+
+        .btn-back {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            background: #181024;
+            border: 1px solid #3a245c;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.25s ease;
+            box-shadow: 0 0 8px rgba(124, 58, 237, 0.25);
+        }
+
+        .btn-back:hover {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+            transform: translateX(-2px);
+        }
+
+        .btn-back:active {
+            transform: translateX(0);
+        }
+
+    </style>
+</head>
+<body>
+<div class="header">
+    <a href="{% url 'inicial' %}" class="btn-back" title="Voltar">&#8592;</a>
+
+
+    <div class="perfil-title">LECTUM</div>
+    <div style="width: 120px;"></div>
+</div>
+
+<div class="container">
+    <form id="perfilForm" action="{% url 'salvar_perfil' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+
+        <div class="profile-card" id="profileCard">
+            <div class="card-header">
+
+                <div class="edit-icon" onclick="toggleEdit()">✏</div>
+            </div>
+
+            <div class="profile-avatar-container">
+                <div class="profile-avatar" id="profileAvatar"
+                     onclick="document.getElementById('avatarInput').click()">
+                    {% if usuario.foto_perfil %}
+                        <img src="{{ usuario.foto_perfil }}" alt="Foto de perfil">
+                    {% else %}
+                        <span id="avatarIcon">👤</span>
+                    {% endif %}
+
+                </div>
+                <div class="avatar-upload-overlay" onclick="document.getElementById('avatarInput').click()">
+                    📷
+                </div>
+                <input type="file" id="avatarInput" name="foto" accept="image/*" class="hidden">
+            </div>
+
+            <div class="profile-name">
+
+                <span id="displayName">{{ request.session.usuario_nome }}</span>
+
+                <input type="text" id="editName" value="nome" maxlength="30">
+
+
+            </div>
+
+            <div class="books-decoration">
+                <div class="book-spine"></div>
+                <div class="book-spine"></div>
+                <div class="book-spine"></div>
+            </div>
+
+            <div class="about-section">
+                <div class="about-title">Sobre você:</div>
+                <div class="about-text" id="displayAbout">Conte um pouco sobre você e seus gostos literários...
+                </div>
+                <textarea id="editAbout" name="sobre"
+                          placeholder="Conte um pouco sobre você e seus gostos literários..."
+                          maxlength="500"></textarea>
+
+{#                MUDAR BANCO DE DADOS? TO SEM ALGO DO TIPO: SOBRE VOCE, NAS TABELA#}
+                {#                    <div class="about-text" id="displayAbout">#}
+                {#    {{ usuario.sobre|default:"Conte um pouco sobre você e seus gostos literários..." }}#}
+                {#</div>#}
+
+            </div>
+
+            <button class="save-btn hidden" id="saveBtn" onclick="saveProfile()">💾 Salvar Alterações</button>
+        </div> <!-- fecha profile-card -->
+    </form>
+<div class="content-area">
+    <div class="section">
+        <h2 class="section-title">Suas Histórias</h2>
+        <div class="books-grid">
+{#        NÃO ESTOU CONSEGUINDO QUE APAREÇA NO PERFIL#}
+            {% for historia in historias %}
+                <div class="book-cover book-library">
+                    <img src="{{ historia.imagem_capa.url }}" alt="{{ historia.nome }}">
+                    <a href="{% url 'ler' historia.id %}" class="btn btn-success-custom btn-custom">
+                        {{ historia.nome }}
+                    </a>
+                    <div class="book-views">👁</div>
+
+                </div>
+            {% endfor %}
+            <div class="add-book" onclick="addNewBook()">
+                <span>+</span>
+                <span class="add-book-text">Adicionar</span>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+</div>
+
+
+</div>
+
+
+<script>
+    let isEditing = false;
+
+    function goBack() {
+        if (isEditing) {
+            if (confirm('Você tem alterações não salvas. Deseja sair mesmo assim?')) {
+                window.history.back();
+            }
+        } else {
+            window.history.back();
+        }
+    }
+
+    function toggleEdit() {
+        isEditing = !isEditing;
+        const card = document.getElementById('profileCard');
+        const saveBtn = document.getElementById('saveBtn');
+        const editIcon = document.querySelector('.edit-icon');
+
+        if (isEditing) {
+            card.classList.add('editing');
+            saveBtn.classList.remove('hidden');
+            editIcon.textContent = 'X';
+
+            document.getElementById('editName').value = document.getElementById('displayName').textContent;
+            document.getElementById('editAbout').value = document.getElementById('displayAbout').textContent === 'Conte um pouco sobre você e seus gostos literários...' ? '' : document.getElementById('displayAbout').textContent;
+        } else {
+            card.classList.remove('editing');
+            saveBtn.classList.add('hidden');
+            editIcon.textContent = '✏';
+        }
+    }
+
+    function saveProfile() {
+        const newName = document.getElementById('editName').value.trim();
+        const newAbout = document.getElementById('editAbout').value.trim();
+
+        if (newName) {
+            document.getElementById('displayName').textContent = newName;
+        }
+
+        document.getElementById('displayAbout').textContent = newAbout || 'Conte um pouco sobre você e seus gostos literários...';
+
+        toggleEdit();
+
+        // Feedback visual
+        const saveBtn = document.getElementById('saveBtn');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '✅ Salvo!';
+        setTimeout(() => {
+            saveBtn.innerHTML = originalText;
+        }, 2000);
+    }
+
+    document.getElementById('avatarInput').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const avatar = document.getElementById('profileAvatar');
+                const icon = document.getElementById('avatarIcon');
+
+                // Remove o ícone padrão e adiciona a imagem
+                icon.style.display = 'none';
+                avatar.style.background = 'none';
+
+                const img = document.createElement('img');
+                img.src = event.target.result;
+                img.alt = 'Avatar';
+
+                // Remove imagem anterior se existir
+                const oldImg = avatar.querySelector('img');
+                if (oldImg) {
+                    oldImg.remove();
+                }
+
+                avatar.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function shareProfile() {
+        alert('Link do perfil copiado para a área de transferência! 🔗');
+    }
+
+    function openBook() {
+        alert('Abrindo livro... 📖');
+    }
+
+    function addNewBook() {
+        window.location.href = "{% url 'criar' %}";
+    }
+
+
+    // Atalhos de teclado
+    document.addEventListener('keydown', function (e) {
+        // Ctrl/Cmd + S para salvar
+        if ((e.ctrlKey || e.metaKey) && e.key === 's' && isEditing) {
+            e.preventDefault();
+            saveProfile();
+        }
+        // Esc para cancelar edição
+        if (e.key === 'Escape' && isEditing) {
+            toggleEdit();
+        }
+    });
+</script>
+</body>
+</html>

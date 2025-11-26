@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leitor de Livros</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 140px;
+            background: #6b5b7d;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            gap: 30px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+            width: 0;
+            padding: 0;
+        }
+
+        .menu-btn, .sidebar-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px 20px;
+            transition: transform 0.2s;
+            font-weight: 300;
+        }
+
+        .menu-btn:hover, .sidebar-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            background: #2a1f3d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .reading-area {
+            max-width: 800px;
+            width: 100%;
+            height: 85vh;
+            padding: 60px 80px;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .chapter-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: normal;
+        }
+
+        .chapter-content {
+            line-height: 1.8;
+            text-align: justify;
+            font-size: 18px;
+            text-indent: 2em;
+        }
+
+        .chapter-content p {
+            margin-bottom: 20px;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 32px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .back-btn:hover {
+            color: white;
+        }
+
+        /* Toggle Menu Button */
+        .toggle-menu-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(107,91,125,0.9);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 12px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .toggle-menu-btn.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .toggle-menu-btn:hover {
+            background: rgba(107,91,125,1);
+            transform: scale(1.05);
+        }
+
+        /* Settings Panel */
+        .settings-panel, .chapters-panel, .favorites-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: #1a1423;
+            color: white;
+            padding: 30px;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            z-index: 1000;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .settings-panel.active, .chapters-panel.active, .favorites-panel.active {
+            right: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .panel-header h2 {
+            font-size: 24px;
+        }
+
+        .close-panel {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .setting-group {
+            margin-bottom: 35px;
+        }
+
+        .setting-group h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #b8a8cc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .font-options, .color-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .font-btn, .color-btn {
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .font-btn:hover, .color-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .font-btn.active, .color-btn.active {
+            border-color: #9b7ec9;
+            background: rgba(155,126,201,0.3);
+        }
+
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #9b7ec9;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #9b7ec9;
+            cursor: pointer;
+            border: none;
+        }
+
+        .color-picker-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .color-picker-wrapper {
+            flex: 1;
+        }
+
+        .color-picker-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .color-input {
+            width: 100%;
+            height: 45px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .value-display {
+            display: inline-block;
+            margin-left: 10px;
+            color: #9b7ec9;
+            font-weight: bold;
+        }
+
+        .theme-presets {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .theme-btn {
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 40px;
+            border-radius: 5px;
+            display: flex;
+        }
+
+        .theme-preview-bg {
+            flex: 1;
+        }
+
+        .theme-preview-text {
+            flex: 1;
+        }
+
+        /* Chapters List */
+        .chapter-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .chapter-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .chapter-item.current {
+            border-color: #9b7ec9;
+            background: rgba(155,126,201,0.2);
+        }
+
+        .chapter-number {
+            font-size: 12px;
+            color: #b8a8cc;
+            margin-bottom: 5px;
+        }
+
+        .chapter-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Favorites Panel */
+        .save-section {
+            margin-bottom: 30px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: #9b7ec9;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .save-btn:hover {
+            background: #8566b8;
+            transform: translateY(-2px);
+        }
+
+        .save-message {
+            text-align: center;
+            color: #b8a8cc;
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .save-message.show {
+            opacity: 1;
+        }
+
+        .rating-section {
+            margin-bottom: 30px;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.3);
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .star:hover, .star.active {
+            color: #ffd700;
+            transform: scale(1.2);
+        }
+
+        .rating-text {
+            text-align: center;
+            color: #b8a8cc;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .comment-area {
+            margin-top: 20px;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: #9b7ec9;
+            background: rgba(255,255,255,0.15);
+        }
+
+        .comment-textarea::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .submit-comment-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(155,126,201,0.3);
+            border: 2px solid #9b7ec9;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-comment-btn:hover {
+            background: rgba(155,126,201,0.5);
+            transform: translateY(-2px);
+        }
+
+        .submit-comment-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .comment-message {
+            text-align: center;
+            color: #9b7ec9;
+            font-size: 13px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .comment-message.show {
+            opacity: 1;
+        }
+
+        .saved-list {
+            margin-top: 20px;
+        }
+
+        .reviews-list {
+            margin-top: 20px;
+        }
+
+        .review-item {
+            padding: 12px;
+            background: rgba(155,126,201,0.15);
+            border-left: 3px solid #9b7ec9;
+            border-radius: 5px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-stars {
+            color: #ffd700;
+            font-size: 12px;
+        }
+
+        .review-date {
+            font-size: 11px;
+            color: #b8a8cc;
+        }
+
+        .review-comment {
+            line-height: 1.5;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .saved-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .saved-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .saved-item-info {
+            flex: 1;
+        }
+
+        .saved-item-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .saved-item-meta {
+            font-size: 12px;
+            color: #b8a8cc;
+        }
+
+        .saved-item-comment {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.9);
+            font-style: italic;
+        }
+
+        .saved-stars {
+            color: #ffd700;
+            font-size: 12px;
+        }
+
+        /* Scrollbar */
+        .reading-area::-webkit-scrollbar,
+        .settings-panel::-webkit-scrollbar,
+        .chapters-panel::-webkit-scrollbar,
+        .favorites-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .reading-area::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+
+        .settings-panel::-webkit-scrollbar-track,
+        .chapters-panel::-webkit-scrollbar-track,
+        .favorites-panel::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .reading-area::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+        }
+
+        .settings-panel::-webkit-scrollbar-thumb,
+        .chapters-panel::-webkit-scrollbar-thumb,
+        .favorites-panel::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .settings-panel, .chapters-panel, .favorites-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .reading-area {
+                padding: 40px 30px;
+            }
+        }
+        .btn-editar{
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #5700c6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+
+        }
+        .btn btn-success-custom btn-custom{
+            align-items: center;
+        }
+        .btn-favorito{
+            color: white;
+            font-size: 25px;
+        }
+        .btn-edCap{
+            color: white;
+            font-size: 25px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <button class="menu-btn" onclick="toggleSidebar()">≡</button>
+            <button class="sidebar-btn" onclick="toggleSettings()" title="Configurações">Aa</button>
+            <button class="sidebar-btn" onclick="toggleChapters()" title="Capítulos">≣</button>
+            <button class="sidebar-btn" onclick="toggleFavorites()" title="Salvar e Avaliar">☆</button>
+            <a href="{% url 'salvar' capitulo.id %}" class="btn-edCap" title="Editar Capitulo">✏</a>
+            <a href="{% url 'favoritar' historia.id %}" class="btn-favorito" title="Adicionar a biblioteca">
+                ❤
+            </a>
+
+
+{#SINCERAMENTE, NÃO VAI ESTAR DANDO PARA REALIZAR O CRIAR CPITULO#}
+{#            <a href="{% url 'criar_capitulo' historia.id %}">⬆</a>#}
+
+
+
+        </div>
+
+
+
+
+
+        <!-- Main Content -->
+        <div class="content">
+            <button class="back-btn" onclick="goToHome()">←</button>
+            <button class="toggle-menu-btn" id="toggleMenuBtn" onclick="toggleSidebar()">≡</button>
+
+            <div class="reading-area" id="readingArea">
+                <h1 class="chapter-title" id="chapterTitle">{{ capitulo.titulo }}</h1>
+                <div class="chapter-content" id="chapterContent">
+
+                    <p>{{ capitulo.texto|safe }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="panel-header">
+            <h2>Configurações</h2>
+            <button class="close-panel" onclick="toggleSettings()">×</button>
+        </div>
+
+        <div class="setting-group">
+            <h3>Fonte</h3>
+            <div class="font-options">
+                <button class="font-btn active" onclick="changeFont('Georgia, serif')" style="font-family: Georgia, serif">Georgia</button>
+                <button class="font-btn" onclick="changeFont('Arial, sans-serif')" style="font-family: Arial, sans-serif">Arial</button>
+                <button class="font-btn" onclick="changeFont('Times New Roman, serif')" style="font-family: Times New Roman, serif">Times</button>
+                <button class="font-btn" onclick="changeFont('Verdana, sans-serif')" style="font-family: Verdana, sans-serif">Verdana</button>
+                <button class="font-btn" onclick="changeFont('Courier New, monospace')" style="font-family: Courier New, monospace">Courier</button>
+                <button class="font-btn" onclick="changeFont('Garamond, serif')" style="font-family: Garamond, serif">Garamond</button>
+                <button class="font-btn" onclick="changeFont('Palatino, serif')" style="font-family: Palatino, serif">Palatino</button>
+                <button class="font-btn" onclick="changeFont('Trebuchet MS, sans-serif')" style="font-family: Trebuchet MS, sans-serif">Trebuchet</button>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Tamanho da Fonte</h3>
+            <div class="slider-group">
+                <label>
+                    Texto: <span class="value-display" id="fontSizeValue">18px</span>
+                </label>
+                <input type="range" min="12" max="32" value="18" class="slider" id="fontSizeSlider" oninput="changeFontSize(this.value)">
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Espaçamento entre Linhas</h3>
+            <div class="slider-group">
+                <label>
+                    Altura: <span class="value-display" id="lineHeightValue">1.8</span>
+                </label>
+                <input type="range" min="1.2" max="3" step="0.1" value="1.8" class="slider" id="lineHeightSlider" oninput="changeLineHeight(this.value)">
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Temas Predefinidos</h3>
+            <div class="theme-presets">
+                <button class="theme-btn" onclick="applyTheme('#f5e6d3', '#2c1810')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #f5e6d3"></div>
+                        <div class="theme-preview-text" style="background: #2c1810"></div>
+                    </div>
+                    Sépia
+                </button>
+                <button class="theme-btn" onclick="applyTheme('#ffffff', '#000000')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #ffffff"></div>
+                        <div class="theme-preview-text" style="background: #000000"></div>
+                    </div>
+                    Claro
+                </button>
+                <button class="theme-btn" onclick="applyTheme('#1a1a1a', '#e0e0e0')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #1a1a1a"></div>
+                        <div class="theme-preview-text" style="background: #e0e0e0"></div>
+                    </div>
+                    Escuro
+                </button>
+                <button class="theme-btn" onclick="applyTheme('#2c3e50', '#ecf0f1')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #2c3e50"></div>
+                        <div class="theme-preview-text" style="background: #ecf0f1"></div>
+                    </div>
+                    Azul
+                </button>
+                <button class="theme-btn" onclick="applyTheme('#f0f4f0', '#2d4a2b')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #f0f4f0"></div>
+                        <div class="theme-preview-text" style="background: #2d4a2b"></div>
+                    </div>
+                    Verde
+                </button>
+                <button class="theme-btn" onclick="applyTheme('#fff8e7', '#4a3e2b')">
+                    <div class="theme-preview">
+                        <div class="theme-preview-bg" style="background: #fff8e7"></div>
+                        <div class="theme-preview-text" style="background: #4a3e2b"></div>
+                    </div>
+                    Creme
+                </button>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Cores Personalizadas</h3>
+            <div class="color-picker-group">
+                <div class="color-picker-wrapper">
+                    <label>Cor do Fundo</label>
+                    <input type="color" class="color-input" id="bgColorPicker" value="#f5e6d3" oninput="changeBackgroundColor(this.value)">
+                </div>
+                <div class="color-picker-wrapper">
+                    <label>Cor do Texto</label>
+                    <input type="color" class="color-input" id="textColorPicker" value="#2c1810" oninput="changeTextColor(this.value)">
+                </div>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Largura do Texto</h3>
+            <div class="slider-group">
+                <label>
+                    Largura: <span class="value-display" id="widthValue">800px</span>
+                </label>
+                <input type="range" min="500" max="1200" value="800" class="slider" id="widthSlider" oninput="changeWidth(this.value)">
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Margem Interna</h3>
+            <div class="slider-group">
+                <label>
+                    Espaçamento: <span class="value-display" id="paddingValue">80px</span>
+                </label>
+                <input type="range" min="20" max="120" value="80" class="slider" id="paddingSlider" oninput="changePadding(this.value)">
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="chapters-panel" id="chaptersPanel">
+        <div class="panel-header">
+            <h2>Capítulos</h2>
+            <button class="close-panel" onclick="toggleChapters()">×</button>
+        </div>
+
+        <div id="chaptersList">
+            {% for c in capitulos %}
+                <a href="{% url 'ler_capitulo' historia.id c.id %}">
+                    <div class="chapter-item {% if c.id == capitulo.id %}current{% endif %}">
+                        <div class="chapter-number">Capítulo {{ forloop.counter }}</div>
+                        <div class="chapter-name">{{ c.titulo|default:"Sem título" }}</div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+    </div>
+
+
+    <div class="favorites-panel" id="favoritesPanel">
+        <div class="panel-header">
+            <h2>Favoritos</h2>
+            <button class="close-panel" onclick="toggleFavorites()">×</button>
+        </div>
+
+        <div class="save-section">
+            <h3 style="color: #b8a8cc; font-size: 16px; margin-bottom: 15px;">SALVAR LIVRO</h3>
+            <button class="save-btn" onclick="saveBook()">Salvar nos Favoritos</button>
+            <div class="save-message" id="saveMessage">✓ Livro salvo com sucesso!</div>
+        </div>
+
+        <div class="rating-section">
+            <h3 style="color: #b8a8cc; font-size: 16px; margin-bottom: 15px;">AVALIAR LIVRO</h3>
+            <div class="stars" id="starsContainer">
+                <button class="star" data-rating="1" onclick="rateBook(1)">★</button>
+                <button class="star" data-rating="2" onclick="rateBook(2)">★</button>
+                <button class="star" data-rating="3" onclick="rateBook(3)">★</button>
+                <button class="star" data-rating="4" onclick="rateBook(4)">★</button>
+                <button class="star" data-rating="5" onclick="rateBook(5)">★</button>
+            </div>
+            <div class="rating-text" id="ratingText">Clique nas estrelas para avaliar</div>
+
+            <div class="comment-area">
+                <textarea
+                    class="comment-textarea"
+                    id="commentTextarea"
+                    placeholder="Escreva seu comentário sobre o livro... (opcional)"
+                    maxlength="500"
+                ></textarea>
+                <button class="submit-comment-btn" onclick="submitComment()">Enviar Avaliação</button>
+                <div class="comment-message" id="commentMessage">✓ Avaliação enviada com sucesso!</div>
+            </div>
+        </div>
+
+        <div class="reviews-list">
+            <h3 style="color: #b8a8cc; font-size: 16px; margin-bottom: 15px;">AVALIAÇÕES ENVIADAS</h3>
+            <div id="reviewsList"></div>
+        </div>
+
+        <div class="saved-list">
+            <h3 style="color: #b8a8cc; font-size: 16px; margin-bottom: 15px;">LIVROS SALVOS</h3>
+            <div id="savedBooksList"></div>
+        </div>
+
+    </div>
+
+
+
+<script>
+document.getElementById("formSalvar").onsubmit = function () {
+    document.getElementById("campoConteudo").value =
+        document.getElementById("editor").innerHTML;
+}
+</script>
+                                                {#tentei e não consegui#}
+{#{% if pode_editar %}#}
+{#<form method="post" action="{% url 'escrever' historia.id %}">#}
+{#    {% csrf_token %}#}
+{#    <input type="hidden" name="conteudo" value="{{ historia.conteudo|escape }}">#}
+{#    <button type="submit">Editar</button>#}
+{#</form>#}
+{#{% endif %}#}
+{##}
+{#<hr>#}
+{##}
+{#<h3>Avaliações (Média: {{ media_avaliacao|floatformat:1 }}/5)</h3>#}
+{#<form method="post" action="{% url 'avaliar' historia.id %}">#}
+{#    {% csrf_token %}#}
+{#    <label>Nota:</label>#}
+{#    <select name="nota">#}
+{#        {% for i in "12345" %}#}
+{#        <option value="{{ i }}">{{ i }}</option>#}
+{#        {% endfor %}#}
+{#    </select>#}
+{#    <button type="submit">Enviar Avaliação</button>#}
+{#</form>#}
+{##}
+{#<ul>#}
+{#    {% for avaliacao in avaliacoes %}#}
+{#    <li>{{ avaliacao.usuario.username }}: {{ avaliacao.nota }}/5</li>#}
+{#    {% empty %}#}
+{#    <li>Nenhuma avaliação ainda.</li>#}
+{#    {% endfor %}#}
+{#</ul>#}
+{##}
+{#<hr>#}
+{##}
+{#<h3>Comentários</h3>#}
+{#<form method="post" action="{% url 'comentar' historia.id %}">#}
+{#    {% csrf_token %}#}
+{#    <textarea name="comentario" rows="3" placeholder="Escreva um comentário..."></textarea><br>#}
+{#    <button type="submit">Enviar Comentário</button>#}
+{#</form>#}
+{##}
+{#<ul>#}
+{#    {% for comentario in comentarios %}#}
+{#    <li><strong>{{ comentario.usuario.username }}:</strong> {{ comentario.texto }}</li>#}
+{#    {% empty %}#}
+{#    <li>Nenhum comentário ainda.</li>#}
+{#    {% endfor %}#}
+{#</ul>#}
+
+    <script>
+        const readingArea = document.getElementById('readingArea');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const chaptersPanel = document.getElementById('chaptersPanel');
+        const favoritesPanel = document.getElementById('favoritesPanel');
+        const sidebar = document.getElementById('sidebar');
+
+        // Book data
+
+
+        let currentChapter = 0;
+        let currentRating = 0;
+        let savedBooks = [];
+        let reviews = [];
+
+        // Initialize
+        applyTheme('#f5e6d3', '#2c1810');
+        renderChaptersList();
+        loadSavedBooks();
+        loadReviews();
+
+        function toggleSettings() {
+            settingsPanel.classList.toggle('active');
+        }
+
+        function toggleChapters() {
+            chaptersPanel.classList.toggle('active');
+        }
+
+        function toggleFavorites() {
+            favoritesPanel.classList.toggle('active');
+        }
+
+        function closeAllPanels() {
+            settingsPanel.classList.remove('active');
+            chaptersPanel.classList.remove('active');
+            favoritesPanel.classList.remove('active');
+        }
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('hidden');
+            const toggleBtn = document.getElementById('toggleMenuBtn');
+
+            if (sidebar.classList.contains('hidden')) {
+                toggleBtn.classList.add('show');
+            } else {
+                toggleBtn.classList.remove('show');
+            }
+        }
+
+        function goToHome() {
+            window.location.href = 'Tela_inicial.html';
+        }
+
+        function changeFont(fontFamily) {
+            readingArea.style.fontFamily = fontFamily;
+            document.querySelectorAll('.font-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function changeFontSize(size) {
+            const content = readingArea.querySelector('.chapter-content');
+            content.style.fontSize = size + 'px';
+            document.getElementById('fontSizeValue').textContent = size + 'px';
+        }
+
+        function changeLineHeight(height) {
+            const content = readingArea.querySelector('.chapter-content');
+            content.style.lineHeight = height;
+            document.getElementById('lineHeightValue').textContent = height;
+        }
+
+        function changeBackgroundColor(color) {
+            readingArea.style.backgroundColor = color;
+        }
+
+        function changeTextColor(color) {
+            readingArea.style.color = color;
+        }
+
+        function applyTheme(bgColor, textColor) {
+            readingArea.style.backgroundColor = bgColor;
+            readingArea.style.color = textColor;
+            document.getElementById('bgColorPicker').value = bgColor;
+            document.getElementById('textColorPicker').value = textColor;
+        }
+
+        function changeWidth(width) {
+            readingArea.style.maxWidth = width + 'px';
+            document.getElementById('widthValue').textContent = width + 'px';
+        }
+
+        function changePadding(padding) {
+            readingArea.style.padding = `60px ${padding}px`;
+            document.getElementById('paddingValue').textContent = padding + 'px';
+        }
+
+        // Chapters functionality
+        function renderChaptersList() {
+            const chaptersList = document.getElementById('chaptersList');
+            chaptersList.innerHTML = chapters.map((chapter, index) => `
+                <div class="chapter-item ${index === currentChapter ? 'current' : ''}" onclick="loadChapter(${index})">
+                    <div class="chapter-number">Capítulo ${chapter.number}</div>
+                    <div class="chapter-name">${chapter.title}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadChapter(index) {
+            currentChapter = index;
+            const chapter = chapters[index];
+            document.getElementById('chapterTitle').textContent = chapter.title;
+            document.getElementById('chapterContent').innerHTML = chapter.content;
+            renderChaptersList();
+            readingArea.scrollTop = 0;
+            toggleChapters();
+        }
+
+
+        function rateBook(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+
+            const ratingTexts = [
+                'Você avaliou com 1 estrela',
+                'Você avaliou com 2 estrelas',
+                'Você avaliou com 3 estrelas',
+                'Você avaliou com 4 estrelas',
+                'Você avaliou com 5 estrelas'
+            ];
+            document.getElementById('ratingText').textContent = ratingTexts[rating - 1];
+        }
+
+        // salva
+        function saveBook() {
+            const commentText = document.getElementById('commentTextarea').value.trim();
+
+            const book = {
+                title: 'Assassinato no Expresso do Oriente',
+                author: 'Agatha Christie',
+                rating: currentRating,
+                comment: commentText,
+                date: new Date().toLocaleDateString('pt-BR')
+            };
+
+            savedBooks.push(book);
+            saveBooksToStorage();
+            renderSavedBooks();
+
+            // Clear textarea after saving
+            document.getElementById('commentTextarea').value = '';
+
+            const saveMessage = document.getElementById('saveMessage');
+            saveMessage.classList.add('show');
+            setTimeout(() => {
+                saveMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Funcionalidade de enviar comentário
+        function submitComment() {
+            const commentText = document.getElementById('commentTextarea').value.trim();
+
+            // Verifica se há uma avaliação ou comentário
+            if (currentRating === 0 && commentText === '') {
+                alert('Por favor, adicione uma avaliação (estrelas) ou um comentário antes de enviar.');
+                return;
+            }
+
+            const review = {
+                title: 'Assassinato no Expresso do Oriente',
+                rating: currentRating,
+                comment: commentText,
+                date: new Date().toLocaleDateString('pt-BR'),
+                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            reviews.push(review);
+            saveReviewsToStorage();
+            renderReviews();
+
+            // Clear form
+            document.getElementById('commentTextarea').value = '';
+            currentRating = 0;
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+            document.getElementById('ratingText').textContent = 'Clique nas estrelas para avaliar';
+
+            // Show success message
+            const commentMessage = document.getElementById('commentMessage');
+            commentMessage.classList.add('show');
+            setTimeout(() => {
+                commentMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        function saveBooksToStorage() {
+            const booksData = {
+                books: savedBooks
+            };
+            window.savedBooksData = booksData;
+        }
+
+        function loadSavedBooks() {
+            if (window.savedBooksData) {
+                savedBooks = window.savedBooksData.books || [];
+                renderSavedBooks();
+            }
+        }
+
+        function saveReviewsToStorage() {
+            const reviewsData = {
+                reviews: reviews
+            };
+            window.savedReviewsData = reviewsData;
+        }
+
+        function loadReviews() {
+            if (window.savedReviewsData) {
+                reviews = window.savedReviewsData.reviews || [];
+                renderReviews();
+            }
+        }
+
+        function renderReviews() {
+            const reviewsList = document.getElementById('reviewsList');
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = '<div style="text-align: center; color: #b8a8cc; padding: 20px;">Nenhuma avaliação enviada ainda</div>';
+                return;
+            }
+
+            reviewsList.innerHTML = reviews.map((review, index) => `
+                <div class="review-item">
+                    <div class="review-header">
+                        ${review.rating > 0 ? `<div class="review-stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>` : '<div class="review-stars" style="color: #b8a8cc;">Sem avaliação</div>'}
+                        <div class="review-date">${review.date} às ${review.time}</div>
+                    </div>
+                    ${review.comment ? `<div class="review-comment">${review.comment}</div>` : '<div class="review-comment" style="color: #b8a8cc; font-style: italic;">Sem comentário</div>'}
+                </div>
+            `).join('');
+        }
+
+        function renderSavedBooks() {
+            const savedBooksList = document.getElementById('savedBooksList');
+            if (savedBooks.length === 0) {
+                savedBooksList.innerHTML = '<div style="text-align: center; color: #b8a8cc; padding: 20px;">Nenhum livro salvo ainda</div>';
+                return;
+            }
+
+            savedBooksList.innerHTML = savedBooks.map((book, index) => `
+                <div class="saved-item">
+                    <div class="saved-item-header">
+                        <div class="saved-item-info">
+                            <div class="saved-item-title">${book.title}</div>
+                            <div class="saved-item-meta">${book.author} • ${book.date}</div>
+                        </div>
+                        <div class="saved-stars">${'★'.repeat(book.rating)}${'☆'.repeat(5 - book.rating)}</div>
+                    </div>
+                    ${book.comment ? `<div class="saved-item-comment">"${book.comment}"</div>` : ''}
+                </div>
+            `).join('');
+        }
+    </script>
+
+    <script>
+        function goToHome() {
+            window.location.href = "{% url 'inicial' %}";
+        }
+    </script>
+</body>
+</html>
